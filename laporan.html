@@ -23,10 +23,11 @@ const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>
 const J=['jenis','Jenis Kain'],W=['warna','Warna'],G=['grade','Grade'];
 const TABS={
  stock:{t:'Stock Akhir',cols:[J,W,G,['roll','Roll','n'],['yard','Total Yard','y'],['rolls','Rincian yard','r']],flt:['jenis','warna','grade'],sum:['roll','yard'],grp:1},
- keluar:{t:'Barang Keluar',cols:[['tanggal','Tanggal','d'],['no','No.'],['customer','Konsumen'],J,W,G,['roll','Roll','n'],['yard','Yard','y']],flt:['jenis','customer','warna'],sum:['roll','yard'],date:1},
- cek:{t:'Cek Stock vs PO',cols:[J,W,['stok_roll','Stok (roll)','n'],['stok_yard','Stok (yard)','y'],['po','PO (roll)','n'],['kurang','Kurang (roll)','n'],['status','Status','b']],flt:['jenis','status'],sum:['stok_roll','stok_yard','po','kurang']},
+ keluar:{t:'Penjualan',cols:[['tanggal','Tanggal','d'],['no','No.'],['customer','Konsumen'],J,W,G,['roll','Roll','n'],['yard','Yard','y']],flt:['jenis','customer','warna'],sum:['roll','yard'],date:1},
+ cek:{t:'Cek Stock vs PO',cols:[J,W,['stok_roll','Stok (roll)','n'],['stok_yard','Stok (yard)','y'],['po','PO (roll)','n'],['selisih','Selisih (roll)','n'],['kurang','Kurang (roll)','n'],['status','Status','b']],flt:['jenis','status'],sum:['stok_roll','po','selisih','kurang']},
  po:{t:'PO Konsumen',cols:[['tanggal','Tanggal','d'],['customer','Konsumen'],['sales','Sales'],J,W,['qty','PO (roll)','n']],flt:['jenis','customer'],sum:['qty'],date:1}
 };
+const ttl=t=>((D&&D.payload.ttl)||{})[t]||TABS[t].t;
 const LBL={customer:'Konsumen',jenis:'Jenis Kain',warna:'Warna',grade:'Grade',status:'Status'};
 let D=null,tab='',st={},msg='';
 const hash=()=>decodeURIComponent(location.hash.slice(1));
@@ -60,23 +61,24 @@ function render(){
   if(!D){A.innerHTML=`<div class="card"><h1>Laporan Stok</h1><p>${esc(msg||'Memuat…')}</p><button class="btn" onclick="load(true)">Muat ulang</button></div>`;return}
   const P=D.payload,upd=new Date(D.updated_at).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'});
   A.innerHTML=`<div class="card top"><div><h1>${esc(P.nama)}</h1><div class="muted">Laporan ${D.audience==='gudang'?'Gudang (internal)':'Stok'} · hanya baca</div></div><div style="text-align:right"><span class="badge b-ok">Diperbarui: ${esc(upd)}</span><div style="margin-top:6px"><button class="btn" onclick="load(true)">Muat ulang</button></div></div></div>
-  <div class="tabs">${P.tabs.map(t=>`<button class="${t===tab?'on':''}" data-t="${t}">${TABS[t].t}</button>`).join('')}</div><div id="pn"></div>`;
+  <div class="tabs">${P.tabs.map(t=>`<button class="${t===tab?'on':''}" data-t="${t}">${ttl(t)}</button>`).join('')}</div><div id="pn"></div>`;
   A.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
   if(tab)panel()}
 function panel(){
+  if(!rowsAll(tab).length){$('#pn').innerHTML='<div class="card">'+(tab==='cek'&&D.audience==='pabrik'?'Tidak ada kekurangan stock.':'Belum ada data.')+'</div>';return}
   const T=TABS[tab],s=S(tab),all=rowsAll(tab),cs=cols(tab);
   const sel=T.flt.filter(k=>all.some(r=>r[k])).map(k=>`<select data-f="${k}"><option value="">Semua ${LBL[k]}</option>${[...new Set(all.map(r=>r[k]))].filter(Boolean).sort((a,b)=>String(a).localeCompare(String(b),'id')).map(v=>`<option ${s.f[k]===v?'selected':''} value="${esc(v)}">${esc(v)}</option>`).join('')}</select>`).join('');
   $('#pn').innerHTML=`<div class="card"><div class="flt"><input type="search" id="q" placeholder="Cari…" value="${esc(s.q)}">${sel}${T.date?`<input type="date" id="df" value="${s.from}" title="Dari tanggal"><input type="date" id="dt" value="${s.to}" title="Sampai tanggal">`:''}${D.payload.allowExport?'<button class="btn" id="csv">⬇ CSV</button>':''}</div><div id="kp"></div><div id="sb"></div><div id="cc"></div><div class="tw" id="tb"></div><div class="pg" id="pg"></div></div>`;
   $('#q').oninput=e=>{s.q=e.target.value;s.page=1;paint()};
   $('#pn').querySelectorAll('[data-f]').forEach(e=>e.onchange=()=>{s.f[e.dataset.f]=e.value;s.page=1;paint()});
   if(T.date){$('#df').onchange=e=>{s.from=e.target.value;s.page=1;paint()};$('#dt').onchange=e=>{s.to=e.target.value;s.page=1;paint()}}
-  const cv=$('#csv');if(cv)cv.onclick=()=>{const r=rows(tab),q=v=>'"'+String(Array.isArray(v)?v.join(' '):v??'').replace(/"/g,'""')+'"';const t=[cs.map(c=>q(c[1])).join(',')].concat(r.map(x=>cs.map(c=>q(x[c[0]])).join(','))).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download=TABS[tab].t.replace(/\s+/g,'-')+'.csv';a.click()};
+  const cv=$('#csv');if(cv)cv.onclick=()=>{const r=rows(tab),q=v=>'"'+String(Array.isArray(v)?v.join(' '):v??'').replace(/"/g,'""')+'"';const t=[cs.map(c=>q(c[1])).join(',')].concat(r.map(x=>cs.map(c=>q(x[c[0]])).join(','))).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download=ttl(tab).replace(/\s+/g,'-')+'.csv';a.click()};
   paint()}
 function paint(){
   const T=TABS[tab],s=S(tab),cs=cols(tab),r=rows(tab),per=50,pages=Math.max(1,Math.ceil(r.length/per));s.page=Math.min(s.page,pages);
-  const tot={};T.sum.forEach(k=>tot[k]=r.reduce((a,x)=>a+(+x[k]||0),0));
+  const SK=T.sum.filter(k=>cs.some(c=>c[0]===k)),tot={};SK.forEach(k=>tot[k]=r.reduce((a,x)=>a+(+x[k]||0),0));
   const lab=k=>(TABS[tab].cols.find(c=>c[0]===k)||[k,k])[1];
-  $('#kp').innerHTML=`<div class="kpis">${T.sum.map(k=>`<div class="kpi"><span class="muted">${/^Total/.test(lab(k))?'':'Total '}${esc(lab(k))}</span><b>${nf(tot[k],k.includes('yard')?2:0)}</b></div>`).join('')}<div class="kpi"><span class="muted">Baris</span><b>${nf(r.length,0)}</b></div></div>`;
+  $('#kp').innerHTML=`<div class="kpis">${SK.map(k=>`<div class="kpi"><span class="muted">${/^Total/.test(lab(k))?'':'Total '}${esc(lab(k))}</span><b>${nf(tot[k],k.includes('yard')?2:0)}</b></div>`).join('')}<div class="kpi"><span class="muted">Baris</span><b>${nf(r.length,0)}</b></div></div>`;
   if(T.grp){const g=new Map();r.forEach(x=>{const a=g.get(x.jenis)||{w:new Set(),roll:0,yard:0};a.w.add(x.warna);a.roll+=x.roll;a.yard+=x.yard;g.set(x.jenis,a)});
     $('#sb').innerHTML=`<details open><summary>Subtotal per jenis kain</summary><div class="tw"><table><thead><tr><th>Jenis Kain</th><th class="n">Warna</th><th class="n">Roll</th><th class="n">Total Yard</th></tr></thead><tbody>${[...g].sort((a,b)=>String(a[0]).localeCompare(String(b[0]),'id')).map(([k,a])=>`<tr><td>${esc(k)}</td><td class="n">${a.w.size}</td><td class="n">${nf(a.roll,0)}</td><td class="n">${nf(a.yard)}</td></tr>`).join('')||'<tr><td colspan="4">Tidak ada data.</td></tr>'}</tbody><tfoot><tr><td>TOTAL</td><td></td><td class="n">${nf(tot.roll,0)}</td><td class="n">${nf(tot.yard)}</td></tr></tfoot></table></div></details>`}
   const cc=(D.payload.cacat||[]);$('#cc').innerHTML=tab==='stock'&&cc.length?`<details><summary>Stok retur cacat (terpisah dari stock normal)</summary><div class="tw"><table><thead><tr><th>Jenis Kain</th><th>Warna</th><th>Grade</th><th class="n">Roll</th><th class="n">Total Yard</th></tr></thead><tbody>${cc.map(x=>`<tr><td>${esc(x.jenis)}</td><td>${esc(x.warna)}</td><td>${esc(x.grade)}</td><td class="n">${nf(x.roll,0)}</td><td class="n">${nf(x.yard)}</td></tr>`).join('')}</tbody><tfoot><tr><td>TOTAL</td><td></td><td></td><td class="n">${nf(cc.reduce((a,x)=>a+x.roll,0),0)}</td><td class="n">${nf(cc.reduce((a,x)=>a+x.yard,0))}</td></tr></tfoot></table></div></details>`:'';
