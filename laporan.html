@@ -61,7 +61,7 @@ function render(){
   if(!D){A.innerHTML=`<div class="card"><h1>Laporan Stok</h1><p>${esc(msg||'Memuat…')}</p><button class="btn" onclick="load(true)">Muat ulang</button></div>`;return}
   const P=D.payload,upd=new Date(D.updated_at).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'});
   A.innerHTML=`<div class="card top"><div><h1>${esc(P.nama)}</h1><div class="muted">Laporan ${D.audience==='gudang'?'Gudang (internal)':'Stok'} · hanya baca</div></div><div style="text-align:right"><span class="badge b-ok">Diperbarui: ${esc(upd)}</span><div style="margin-top:6px"><button class="btn" onclick="load(true)">Muat ulang</button></div></div></div>
-  <div class="tabs">${P.tabs.map(t=>`<button class="${t===tab?'on':''}" data-t="${t}">${ttl(t)}</button>`).join('')}</div><div id="pn"></div>`;
+  <div class="tabs">${P.tabs.map(t=>`<button class="${t===tab?'on':''}" data-t="${t}">${ttl(t)}</button>`).join('')}</div><div id="pn"></div><div class="muted" style="text-align:center;margin:8px">Tampilan v3 · 11 Des 2026</div>`;
   A.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
   if(tab)panel()}
 function panel(){
