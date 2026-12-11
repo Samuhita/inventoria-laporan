@@ -15,6 +15,7 @@ h1{font-size:20px;margin:0}h2{font-size:15px;margin:0 0 8px}.muted{color:var(--m
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:10px}.kpi{border:1px solid var(--border);border-radius:12px;padding:8px 12px}.kpi b{display:block;font-size:19px}
 .tw{overflow:auto}table{border-collapse:collapse;width:100%}th,td{padding:7px 10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}th{font-size:12px;color:var(--muted);cursor:pointer;white-space:nowrap;position:sticky;top:0;background:var(--surface)}
 .n{text-align:right;font-variant-numeric:tabular-nums}tfoot td{font-weight:700;border-top:2px solid var(--border)}.pg{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:8px}.rl{color:var(--muted);font-size:12px;max-width:340px}
+.bar{height:8px;background:var(--border);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}.sub td{font-weight:700;background:var(--bg)}.z{color:var(--muted);text-align:center}
 details summary{cursor:pointer;font-weight:700;margin-bottom:6px}
 </style></head><body><div class="wrap" id="app"><div class="card">Memuat laporan…</div></div>
 <script>
@@ -23,15 +24,16 @@ const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>
 const J=['jenis','Jenis Kain'],W=['warna','Warna'],G=['grade','Grade'];
 const TABS={
  stock:{t:'Stock Akhir',cols:[J,W,G,['roll','Roll','n'],['yard','Total Yard','y'],['rolls','Rincian yard','r']],flt:['jenis','warna','grade'],sum:['roll','yard'],grp:1},
- keluar:{t:'Penjualan',cols:[['tanggal','Tanggal','d'],['no','No.'],['customer','Konsumen'],J,W,G,['roll','Roll','n'],['yard','Yard','y']],flt:['jenis','customer','warna'],sum:['roll','yard'],date:1},
+ keluar:{t:'Penjualan',cols:[['tanggal','Tanggal','d'],['sales','Sales'],['customer','Konsumen'],J,W,G,['roll','Roll','n'],['yard','Yard','y']],flt:['jenis','customer','warna','sales'],sum:['roll','yard'],date:1},
+ grafik:{t:'Grafik Penjualan'},analisa:{t:'Analisa Customer'},
  cek:{t:'Cek Stock vs PO',cols:[J,W,['stok_roll','Stok (roll)','n'],['stok_yard','Stok (yard)','y'],['po','PO (roll)','n'],['selisih','Selisih (roll)','n'],['kurang','Kurang (roll)','n'],['status','Status','b']],flt:['jenis','status'],sum:['stok_roll','po','selisih','kurang']},
  po:{t:'PO Konsumen',cols:[['tanggal','Tanggal','d'],['customer','Konsumen'],['sales','Sales'],J,W,['qty','PO (roll)','n']],flt:['jenis','customer'],sum:['qty'],date:1}
 };
 const ttl=t=>((D&&D.payload.ttl)||{})[t]||TABS[t].t;
-const LBL={customer:'Konsumen',jenis:'Jenis Kain',warna:'Warna',grade:'Grade',status:'Status'};
+const LBL={sales:'Sales',customer:'Konsumen',jenis:'Jenis Kain',warna:'Warna',grade:'Grade',status:'Status'};
 let D=null,tab='',st={},msg='';
 const hash=()=>decodeURIComponent(location.hash.slice(1));
-const fd=v=>{const a=String(v||'').split('-');return a.length===3?+a[2]+' '+['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][a[1]-1]+' '+a[0]:esc(v)};
+const dmy=v=>{const a=String(v||'').slice(0,10).split('-');return a.length===3&&a[1]?a[2]+'-'+a[1]+'-'+a[0]:String(v||'')},fd=v=>esc(dmy(v));
 async function load(first){
   try{
     if(!hash()){msg='Tautan tidak lengkap.';D=null;return render()}
@@ -59,12 +61,13 @@ function cell(c,v){const ty=c[2];if(ty==='n')return nf(v,0);if(ty==='y')return n
 function render(){
   const A=$('#app');
   if(!D){A.innerHTML=`<div class="card"><h1>Laporan Stok</h1><p>${esc(msg||'Memuat…')}</p><button class="btn" onclick="load(true)">Muat ulang</button></div>`;return}
-  const P=D.payload,upd=new Date(D.updated_at).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'});
+  const P=D.payload,upd=(d=>pad(d.getDate())+'-'+pad(d.getMonth()+1)+'-'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes()))(new Date(D.updated_at));
   A.innerHTML=`<div class="card top"><div><h1>${esc(P.nama)}</h1><div class="muted">Laporan ${D.audience==='gudang'?'Gudang (internal)':'Stok'} · hanya baca</div></div><div style="text-align:right"><span class="badge b-ok">Diperbarui: ${esc(upd)}</span><div style="margin-top:6px"><button class="btn" onclick="load(true)">Muat ulang</button></div></div></div>
-  <div class="tabs">${P.tabs.map(t=>`<button class="${t===tab?'on':''}" data-t="${t}">${ttl(t)}</button>`).join('')}</div><div id="pn"></div><div class="muted" style="text-align:center;margin:8px">Tampilan v3 · 11 Des 2026</div>`;
+  <div class="tabs">${P.tabs.map(t=>`<button class="${t===tab?'on':''}" data-t="${t}">${ttl(t)}</button>`).join('')}</div><div id="pn"></div><div class="muted" style="text-align:center;margin:8px">Tampilan v5 · 11 Des 2026</div>`;
   A.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
   if(tab)panel()}
 function panel(){
+  if(tab==='grafik')return pgraf();if(tab==='analisa')return pana();
   if(!rowsAll(tab).length){$('#pn').innerHTML='<div class="card">'+(tab==='cek'&&D.audience==='pabrik'?'Tidak ada kekurangan stock.':'Belum ada data.')+'</div>';return}
   const T=TABS[tab],s=S(tab),all=rowsAll(tab),cs=cols(tab);
   const sel=T.flt.filter(k=>all.some(r=>r[k])).map(k=>`<select data-f="${k}"><option value="">Semua ${LBL[k]}</option>${[...new Set(all.map(r=>r[k]))].filter(Boolean).sort((a,b)=>String(a).localeCompare(String(b),'id')).map(v=>`<option ${s.f[k]===v?'selected':''} value="${esc(v)}">${esc(v)}</option>`).join('')}</select>`).join('');
@@ -72,7 +75,7 @@ function panel(){
   $('#q').oninput=e=>{s.q=e.target.value;s.page=1;paint()};
   $('#pn').querySelectorAll('[data-f]').forEach(e=>e.onchange=()=>{s.f[e.dataset.f]=e.value;s.page=1;paint()});
   if(T.date){$('#df').onchange=e=>{s.from=e.target.value;s.page=1;paint()};$('#dt').onchange=e=>{s.to=e.target.value;s.page=1;paint()}}
-  const cv=$('#csv');if(cv)cv.onclick=()=>{const r=rows(tab),q=v=>'"'+String(Array.isArray(v)?v.join(' '):v??'').replace(/"/g,'""')+'"';const t=[cs.map(c=>q(c[1])).join(',')].concat(r.map(x=>cs.map(c=>q(x[c[0]])).join(','))).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download=ttl(tab).replace(/\s+/g,'-')+'.csv';a.click()};
+  const cv=$('#csv');if(cv)cv.onclick=()=>{const r=rows(tab),q=v=>'"'+String(Array.isArray(v)?v.join(' '):v??'').replace(/"/g,'""')+'"';const t=[cs.map(c=>q(c[1])).join(',')].concat(r.map(x=>cs.map(c=>q(c[2]==='d'?dmy(x[c[0]]):x[c[0]])).join(','))).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download=ttl(tab).replace(/\s+/g,'-')+'.csv';a.click()};
   paint()}
 function paint(){
   const T=TABS[tab],s=S(tab),cs=cols(tab),r=rows(tab),per=50,pages=Math.max(1,Math.ceil(r.length/per));s.page=Math.min(s.page,pages);
@@ -87,5 +90,42 @@ function paint(){
   $('#tb').querySelectorAll('[data-s]').forEach(h=>h.onclick=()=>{const k=h.dataset.s;s.sort=s.sort&&s.sort.k===k?{k,d:-s.sort.d}:{k,d:1};paint()});
   $('#pg').innerHTML=pages>1?`<button class="btn" id="pv" ${s.page<=1?'disabled':''}>‹</button><span class="muted">Hal ${s.page}/${pages}</span><button class="btn" id="nx" ${s.page>=pages?'disabled':''}>›</button>`:'';
   if(pages>1){$('#pv').onclick=()=>{s.page--;paint()};$('#nx').onclick=()=>{s.page++;paint()}}}
+
+const pad=n=>String(n).padStart(2,'0'),MON=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const todayISO=()=>{const n=new Date();return n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate())};
+const lastD=(y,m)=>new Date(Date.UTC(y,m,0)).getUTCDate();
+const seg=(k,list,cur)=>`<div class="tabs" style="margin:0">${list.map(([v,l])=>`<button data-${k}="${v}" class="${v===cur?'on':''}">${l}</button>`).join('')}</div>`;
+const sg={p:'bulan',from:'',to:'',u:'yard'};
+function rangeOf(p){const t=todayISO(),y=+t.slice(0,4),m=+t.slice(5,7),mo=(yy,mm)=>[`${yy}-${pad(mm)}-01`,`${yy}-${pad(mm)}-${lastD(yy,mm)}`];
+ if(p==='bulan')return mo(y,m);if(p==='lalu'){const d=new Date(Date.UTC(y,m-2,1));return mo(d.getUTCFullYear(),d.getUTCMonth()+1)}
+ if(p==='3'){const d=new Date(Date.UTC(y,m-3,1));return[`${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-01`,t]}
+ if(p==='tahun')return[y+'-01-01',y+'-12-31'];if(p==='rentang')return[sg.from||'0000-00-00',sg.to||'9999-99-99'];return['0000-00-00','9999-99-99']}
+function pgraf(){
+ const u=sg.u,dec=u==='yard'?2:0,[a,b]=rangeOf(sg.p),R=(D.payload.keluar||[]).filter(x=>x.tanggal>=a&&x.tanggal<=b),tot=R.reduce((s,x)=>s+(+x[u]||0),0);
+ const grp=kf=>{const m=new Map();R.forEach(x=>{const k=kf(x);if(!k)return;const g=m.get(k)||{k,roll:0,yard:0};g.roll+=x.roll;g.yard+=x.yard;m.set(k,g)});return[...m.values()].sort((p,q)=>q[u]-p[u]).slice(0,5)};
+ const noS=R.filter(x=>!x.sales),blk=(t,list,note)=>{const mx=Math.max(1,...list.map(g=>g[u]));return`<div class="card"><h2>${t}</h2>${list.length?`${list.map(g=>`<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px"><span>${esc(g.k)}</span><b>${nf(g[u],dec)}</b></div><div class="bar"><i style="width:${(g[u]/mx*100).toFixed(1)}%"></i></div></div>`).join('')}<div class="tw"><table><thead><tr><th>#</th><th>Nama</th><th class="n">Roll</th><th class="n">Yard</th><th class="n">% total</th></tr></thead><tbody>${list.map((g,i)=>`<tr><td>${i+1}</td><td>${esc(g.k)}</td><td class="n">${nf(g.roll,0)}</td><td class="n">${nf(g.yard)}</td><td class="n">${tot?nf(g[u]/tot*100,1):0}%</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Belum ada data pada periode ini.</p>'}${note||''}</div>`};
+ $('#pn').innerHTML=`<div class="card"><div class="flt" style="align-items:center">${seg('gp',[['bulan','Bulan ini'],['lalu','Bulan lalu'],['3','3 bulan'],['tahun','Tahun ini'],['semua','Semua'],['rentang','Rentang']],sg.p)}${sg.p==='rentang'?`<input type="date" id="gf" value="${sg.from}"><input type="date" id="gt" value="${sg.to}">`:''}${seg('gu',[['yard','Yard'],['roll','Roll']],u)}</div><div class="muted">Total penjualan periode ini: <b>${nf(tot,dec)} ${u}</b></div></div><div class="g3">${blk('Top 5 Jenis Kain',grp(x=>x.jenis))}${blk('Top 5 Konsumen',grp(x=>x.customer))}${blk('Top 5 Sales',grp(x=>x.sales),noS.length?`<p class="muted">${nf(noS.length,0)} baris tanpa nama sales tidak diikutkan (${nf(noS.reduce((s,x)=>s+x[u],0),dec)} ${u}).</p>`:'')}</div>`;
+ $('#pn').querySelectorAll('[data-gp]').forEach(e=>e.onclick=()=>{sg.p=e.dataset.gp;pgraf()});$('#pn').querySelectorAll('[data-gu]').forEach(e=>e.onclick=()=>{sg.u=e.dataset.gu;pgraf()});
+ const f=$('#gf');if(f){f.onchange=e=>{sg.from=e.target.value;pgraf()};$('#gt').onchange=e=>{sg.to=e.target.value;pgraf()}}}
+const sa={m:'',u:'yard',c:'',j:'',s:'',q:'',pg:1};
+function weeksOf(ym){const y=+ym.slice(0,4),m=+ym.slice(5,7),n=lastD(y,m),f=(new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7,wk=d=>Math.floor((d-1+f)/7)+1;return{n,W:wk(n),wk,rng:w=>[w===1?1:(w-1)*7-f+1,Math.min(n,w*7-f)]}}
+function pana(){
+ const all=D.payload.keluar||[],months=[...new Set(all.map(x=>String(x.tanggal).slice(0,7)).filter(Boolean))].sort().reverse(),cur=todayISO().slice(0,7);
+ if(!sa.m||(!months.includes(sa.m)&&months.length))sa.m=months.includes(cur)?cur:(months[0]||cur);
+ const dec=sa.u==='yard'?2:0,Wk=weeksOf(sa.m),inM=all.filter(x=>String(x.tanggal).slice(0,7)===sa.m),opt=(k)=>[...new Set(inM.map(x=>x[k]).filter(Boolean))].sort((p,q)=>String(p).localeCompare(String(q),'id'));
+ const R=inM.filter(x=>(!sa.c||x.customer===sa.c)&&(!sa.j||x.jenis===sa.j)&&(!sa.s||x.sales===sa.s)&&(!sa.q||(x.customer+' '+x.jenis+' '+x.warna).toLowerCase().includes(sa.q.toLowerCase())));
+ const G=new Map();R.forEach(x=>{const w=Wk.wk(+String(x.tanggal).slice(8,10)),c=x.customer||'-',k=(x.jenis||'-')+'|'+(x.warna||'-');if(!G.has(c))G.set(c,{c,tot:0,rows:new Map(),wk:Array(Wk.W+1).fill(0)});const g=G.get(c);if(!g.rows.has(k))g.rows.set(k,{j:x.jenis,w:x.warna,wk:Array(Wk.W+1).fill(0),tot:0});const r=g.rows.get(k),v=+x[sa.u]||0;r.wk[w]+=v;r.tot+=v;g.wk[w]+=v;g.tot+=v});
+ const groups=[...G.values()].sort((p,q)=>q.tot-p.tot),per=15,pages=Math.max(1,Math.ceil(groups.length/per));sa.pg=Math.min(sa.pg,pages);
+ const ws=Array.from({length:Wk.W},(_,i)=>i+1),cell=v=>v?nf(v,dec):'–',grand=Array(Wk.W+1).fill(0);groups.forEach(g=>g.wk.forEach((v,i)=>grand[i]+=v));const gt=grand.reduce((s,v)=>s+v,0);
+ const body=groups.slice((sa.pg-1)*per,sa.pg*per).map(g=>{const rs=[...g.rows.values()].sort((p,q)=>q.tot-p.tot);return rs.map((r,i)=>`<tr><td>${i?'':esc(g.c)}</td><td>${esc(r.j)}</td><td>${esc(r.w)}</td>${ws.map(w=>`<td class="n ${r.wk[w]?'':'z'}">${cell(r.wk[w])}</td>`).join('')}<td class="n"><b>${nf(r.tot,dec)}</b></td></tr>`).join('')+`<tr class="sub"><td colspan="3">Subtotal ${esc(g.c)}</td>${ws.map(w=>`<td class="n">${cell(g.wk[w])}</td>`).join('')}<td class="n">${nf(g.tot,dec)}</td></tr>`}).join('');
+ const sel=(id,k,l,v)=>`<select id="${id}"><option value="">Semua ${l}</option>${opt(k).map(o=>`<option ${v===o?'selected':''} value="${esc(o)}">${esc(o)}</option>`).join('')}</select>`;
+ $('#pn').innerHTML=`<div class="card"><div class="flt"><select id="am">${(months.length?months:[cur]).map(m=>`<option value="${m}" ${m===sa.m?'selected':''}>${MON[+m.slice(5,7)-1]} ${m.slice(0,4)}</option>`).join('')}</select>${seg('au',[['yard','Yard'],['roll','Roll']],sa.u)}${sel('ac','customer','Konsumen',sa.c)}${sel('aj','jenis','Jenis Kain',sa.j)}${inM.some(x=>x.sales)?sel('as','sales','Sales',sa.s):''}<input type="search" id="aq" placeholder="Cari…" value="${esc(sa.q)}">${D.payload.allowExport?'<button class="btn" id="acsv">⬇ CSV</button>':''}</div><div class="muted">Minggu dihitung Senin–Minggu; Minggu 1 dan terakhir bisa berisi hari yang tidak penuh. Satuan: ${sa.u}.</div></div>
+ <div class="card"><div class="kpis"><div class="kpi"><span class="muted">Total ${sa.u}</span><b>${nf(gt,dec)}</b></div><div class="kpi"><span class="muted">Konsumen</span><b>${nf(groups.length,0)}</b></div></div>${groups.length?`<div class="tw"><table><thead><tr><th>Konsumen</th><th>Jenis Kain</th><th>Warna</th>${ws.map(w=>{const[a,b]=Wk.rng(w);return`<th class="n">Mgg ${w}<br><span class="muted">${a}–${b}</span></th>`}).join('')}<th class="n">Total</th></tr></thead><tbody>${body}</tbody><tfoot><tr><td colspan="3">TOTAL</td>${ws.map(w=>`<td class="n">${cell(grand[w])}</td>`).join('')}<td class="n">${nf(gt,dec)}</td></tr></tfoot></table></div>${pages>1?`<div class="pg"><button class="btn" id="apv" ${sa.pg<=1?'disabled':''}>‹</button><span class="muted">Hal ${sa.pg}/${pages}</span><button class="btn" id="anx" ${sa.pg>=pages?'disabled':''}>›</button></div>`:''}`:'<p class="muted">Tidak ada penjualan pada bulan/filter ini.</p>'}</div>`;
+ const rr=()=>pana(),on=(id,f)=>{const e=$('#'+id);if(e)e.onchange=f};
+ on('am',e=>{sa.m=e.target.value;sa.c=sa.j=sa.s='';sa.pg=1;rr()});on('ac',e=>{sa.c=e.target.value;sa.pg=1;rr()});on('aj',e=>{sa.j=e.target.value;sa.pg=1;rr()});on('as',e=>{sa.s=e.target.value;sa.pg=1;rr()});
+ $('#pn').querySelectorAll('[data-au]').forEach(e=>e.onclick=()=>{sa.u=e.dataset.au;rr()});
+ $('#aq').oninput=e=>{sa.q=e.target.value;sa.pg=1;const p=e.target.selectionStart;rr();const n=$('#aq');n.focus();n.setSelectionRange(p,p)};
+ const pv=$('#apv');if(pv){pv.onclick=()=>{sa.pg--;rr()};$('#anx').onclick=()=>{sa.pg++;rr()}}
+ const cv=$('#acsv');if(cv)cv.onclick=()=>{const q=x=>'"'+String(x??'').replace(/"/g,'""')+'"',L=[['Konsumen','Jenis Kain','Warna'].concat(ws.map(w=>'Minggu '+w),['Total']).map(q).join(',')];groups.forEach(g=>[...g.rows.values()].forEach(r=>L.push([g.c,r.j,r.w].concat(ws.map(w=>r.wk[w]||0),[r.tot]).map(q).join(','))));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+L.join('\r\n')],{type:'text/csv'}));a.download='Analisa-Customer-'+sa.m+'.csv';a.click()}}
 window.addEventListener('hashchange',()=>load(true));load(true);setInterval(()=>load(false),300000);
 </script></body></html>
