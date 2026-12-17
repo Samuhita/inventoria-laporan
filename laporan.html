@@ -16,24 +16,14 @@ h1{font-size:20px;margin:0}h2{font-size:15px;margin:0 0 8px}.muted{color:var(--m
 .tw{overflow:auto}table{border-collapse:collapse;width:100%}th,td{padding:7px 10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}th{font-size:12px;color:var(--muted);cursor:pointer;white-space:nowrap;position:sticky;top:0;background:var(--surface)}
 .n{text-align:right;font-variant-numeric:tabular-nums}tfoot td{font-weight:700;border-top:2px solid var(--border)}.pg{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:8px}.rl{color:var(--muted);font-size:12px;max-width:340px}
 .bar{height:8px;background:var(--border);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}.sub td{font-weight:700;background:var(--bg)}.z{color:var(--muted);text-align:center}
+:root{--b1:#EEF2F7;--b2:#DCFCE7;--b2t:#14532D;--b3:#FEF3C7;--b3t:#78350F}
+@media(prefers-color-scheme:dark){:root{--b1:#232A33;--b2:#12301F;--b2t:#BBF7D0;--b3:#33270E;--b3t:#FDE68A}}
+.sc{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:24px}
+.bd{display:flex;align-items:center;gap:12px;padding:14px 16px;flex-wrap:wrap}.bd .sub{font-size:12px;opacity:.8}
+.bn{width:26px;height:26px;border-radius:99px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#fff;flex:none}
+.sc .tw{padding:0 0 4px}.sc th,.sc td{padding:9px 16px}.sc th{background:var(--bg);text-transform:uppercase;font-size:11px;letter-spacing:.03em;position:static}
+.sc tfoot td{background:var(--bg)}.jump{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
 details summary{cursor:pointer;font-weight:700;margin-bottom:6px}
-:root{--gb:#EEF1F5;--sl:#475569;--gr:#15803D;--yl:#FACC15;--ylt:#3B2A00}
-@media(prefers-color-scheme:dark){:root{--gb:#20252C}}
-.c1{--cc:var(--sl);--ct:#fff}.c2{--cc:var(--gr);--ct:#fff}.c3{--cc:var(--yl);--ct:var(--ylt)}
-.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
-.sx{border:1px solid var(--bc);background:var(--bb);border-radius:14px;padding:10px 14px;min-width:0}
-.sx .lb{font-size:12px;font-weight:700;color:var(--bt)}.sx b{display:block;font-size:21px;line-height:1.25;font-variant-numeric:tabular-nums}
-.sx b small{font-size:12px;font-weight:600;color:var(--muted)}.sx .muted{display:block}
-.sx.ok{--bc:var(--ok);--bb:var(--okb);--bt:var(--ok)}.sx.wn{--bc:#CA8A04;--bb:var(--warnb);--bt:#CA8A04}.sx.gy{--bc:var(--sl);--bb:var(--gb);--bt:var(--muted)}
-.sn{grid-column:1/-1;margin:-2px 0 0}
-.jp{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:var(--bg);padding:8px 0;margin-bottom:8px}
-.jb{display:inline-flex;align-items:center;gap:6px;font:inherit;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:99px;padding:4px 12px 4px 5px;cursor:pointer}
-.cd{background:var(--surface);border:1px solid var(--cc);border-radius:16px;overflow:hidden;margin-bottom:24px;scroll-margin-top:56px}
-.rb{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--cc);color:var(--ct)}.rb h2{margin:0;flex:1;font-size:15px}.rc{font-size:12px}
-.no{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;background:var(--ct);color:var(--cc)}
-.tg{font:inherit;font-size:12px;color:inherit;background:transparent;border:1px solid currentColor;border-radius:8px;padding:3px 10px;cursor:pointer}
-.cb{padding:14px}.cb.hid{display:none}
-@media(max-width:640px){.sum{grid-template-columns:1fr 1fr}.sx.gy{grid-column:1/-1}.cb{padding:10px}}
 </style></head><body><div class="wrap" id="app"><div class="card">Memuat laporan…</div></div>
 <script>
 const SB_URL='https://bitynaxpgytmsxsybiyg.supabase.co', SB_KEY='sb_publishable_GzBHQ61pnQv9x0aegsxhVg_5DErdRak';
@@ -63,20 +53,6 @@ async function load(first){
   }catch(e){if(first||!D){msg='Gagal memuat laporan. Coba muat ulang.';D=null;render()}}
 }
 const S=t=>st[t]||(st[t]={q:'',f:{},from:'',to:'',sort:null,page:1});
-const fold={c1:false,c3:false},hasF=s=>!!(s.q||s.from||s.to||Object.values(s.f).some(Boolean));
-function setFold(k,v){fold[k]=v;const b=$('#'+k+'b'),t=$('[data-fold="'+k+'"]');if(b)b.classList.toggle('hid',v);if(t){t.textContent=v?'Tampilkan':'Sembunyikan';t.setAttribute('aria-expanded',String(!v))}}
-function stockLayout(fl){
-  const hc=(D.payload.cacat||[]).length>0,
-  card=(k,n,t,inner,tg)=>`<section class="cd ${k}" id="${k}"><div class="rb"><span class="no">${n}</span><h2>${t}</h2>${tg?`<button class="tg" data-fold="${k}" aria-expanded="${!fold[k]}">${fold[k]?'Tampilkan':'Sembunyikan'}</button>`:'<span class="rc" id="bc"></span>'}</div><div class="cb${tg&&fold[k]?' hid':''}" id="${k}b">${inner}</div></section>`,
-  nav=[['c1',1,'Subtotal'],['c2',2,'Stock Normal']].concat(hc?[['c3',3,'Retur Cacat']]:[]);
-  return`<div class="sum" id="kp"></div><div class="jp"><span class="muted">Loncat ke:</span>${nav.map(([k,n,l])=>`<button class="jb ${k}" data-j="${k}"><span class="no">${n}</span>${l}</button>`).join('')}</div>`
-  +card('c1',1,'Subtotal per Jenis Kain','<div class="tw" id="sb"></div>',1)
-  +card('c2',2,'Stock Normal, rincian',fl+'<div class="tw" id="tb"></div><div class="pg" id="pg"></div>')
-  +(hc?card('c3',3,'Stok Retur Cacat','<div class="tw" id="cc"></div>',1):'<div id="cc"></div>')}
-function sumPaint(hf){
-  const a=rowsAll('stock'),c=D.payload.cacat||[],sm=(L,k)=>L.reduce((x,y)=>x+(+y[k]||0),0),nr=sm(a,'roll'),ny=sm(a,'yard'),cr=sm(c,'roll'),cy=sm(c,'yard'),
-  bx=(k,l,y,r,h)=>`<div class="sx ${k}"><span class="lb">● ${l}</span><b>${nf(y)} <small>yard</small></b><span class="muted">${nf(r,0)} roll · ${h}</span></div>`;
-  $('#kp').innerHTML=bx('ok','Stock Normal',ny,nr,'bisa dijual')+bx('wn','Retur Cacat',cy,cr,'tidak dijual')+bx('gy','Total Fisik di Gudang',ny+cy,nr+cr,'normal + retur cacat')+(hf?'<div class="muted sn">Kotak ringkasan ini total seluruh gudang, tidak terpengaruh filter.</div>':'')}
 const rowsAll=t=>D.payload[t]||[];
 const cols=t=>TABS[t].cols.filter(c=>rowsAll(t).some(r=>r[c[0]]!==''&&r[c[0]]!=null&&!(Array.isArray(r[c[0]])&&!r[c[0]].length)));
 function rows(t){
@@ -94,18 +70,15 @@ function render(){
   if(!D){A.innerHTML=`<div class="card"><h1>Laporan Stok</h1><p>${esc(msg||'Memuat…')}</p><button class="btn" onclick="load(true)">Muat ulang</button></div>`;return}
   const P=D.payload,upd=(d=>pad(d.getDate())+'-'+pad(d.getMonth()+1)+'-'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes()))(new Date(D.updated_at));
   A.innerHTML=`<div class="card top"><div><h1>${esc(P.nama)}</h1><div class="muted">${D.audience==='gudang'?'Laporan Gudang (internal) · hanya baca':'Laporan Stok'}</div></div><div style="text-align:right"><span class="badge b-ok">Diperbarui: ${esc(upd)}</span><div style="margin-top:6px"><button class="btn" onclick="load(true)">Muat ulang</button></div></div></div>
-  <div class="tabs">${P.tabs.map(t=>`<button class="${t===tab?'on':''}" data-t="${t}">${ttl(t)}</button>`).join('')}</div><div id="pn"></div><div class="muted" style="text-align:center;margin:8px">Tampilan v7 · 17 Des 2026</div>`;
+  <div class="tabs">${P.tabs.map(t=>`<button class="${t===tab?'on':''}" data-t="${t}">${ttl(t)}</button>`).join('')}</div><div id="pn"></div><div class="muted" style="text-align:center;margin:8px">Tampilan v7 · 16 Des 2026</div>`;
   A.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
   if(tab)panel()}
 function panel(){
-  if(tab==='grafik')return pgraf();if(tab==='analisa')return pana();
+  if(tab==='grafik')return pgraf();if(tab==='analisa')return pana();if(tab==='stock')return pstock();
   if(!rowsAll(tab).length){$('#pn').innerHTML='<div class="card">'+(tab==='cek'&&D.audience==='pabrik'?'Tidak ada kekurangan stock.':'Belum ada data.')+'</div>';return}
   const T=TABS[tab],s=S(tab),all=rowsAll(tab),cs=cols(tab);
   const sel=T.flt.filter(k=>all.some(r=>r[k])).map(k=>`<select data-f="${k}"><option value="">Semua ${LBL[k]}</option>${[...new Set(all.map(r=>r[k]))].filter(Boolean).sort((a,b)=>String(a).localeCompare(String(b),'id')).map(v=>`<option ${s.f[k]===v?'selected':''} value="${esc(v)}">${esc(v)}</option>`).join('')}</select>`).join('');
-  const fl=`<div class="flt"><input type="search" id="q" placeholder="Cari…" value="${esc(s.q)}">${sel}${T.date?`<input type="date" id="df" value="${s.from}" title="Dari tanggal"><input type="date" id="dt" value="${s.to}" title="Sampai tanggal">`:''}${D.payload.allowExport?'<button class="btn" id="csv">⬇ CSV</button>':''}</div>`;
-  $('#pn').innerHTML=tab==='stock'?stockLayout(fl):`<div class="card">${fl}<div id="kp"></div><div id="sb"></div><div id="cc"></div><div class="tw" id="tb"></div><div class="pg" id="pg"></div></div>`;
-  $('#pn').querySelectorAll('[data-fold]').forEach(b=>b.onclick=()=>setFold(b.dataset.fold,!fold[b.dataset.fold]));
-  $('#pn').querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const k=b.dataset.j;if(fold[k])setFold(k,false);$('#'+k).scrollIntoView({behavior:'smooth',block:'start'})});
+  $('#pn').innerHTML=`<div class="card"><div class="flt"><input type="search" id="q" placeholder="Cari…" value="${esc(s.q)}">${sel}${T.date?`<input type="date" id="df" value="${s.from}" title="Dari tanggal"><input type="date" id="dt" value="${s.to}" title="Sampai tanggal">`:''}${D.payload.allowExport?'<button class="btn" id="csv">⬇ CSV</button>':''}</div><div id="kp"></div><div id="sb"></div><div id="cc"></div><div class="tw" id="tb"></div><div class="pg" id="pg"></div></div>`;
   $('#q').oninput=e=>{s.q=e.target.value;s.page=1;paint()};
   $('#pn').querySelectorAll('[data-f]').forEach(e=>e.onchange=()=>{s.f[e.dataset.f]=e.value;s.page=1;paint()});
   if(T.date){$('#df').onchange=e=>{s.from=e.target.value;s.page=1;paint()};$('#dt').onchange=e=>{s.to=e.target.value;s.page=1;paint()}}
@@ -115,12 +88,12 @@ function paint(){
   const T=TABS[tab],s=S(tab),cs=cols(tab),r=rows(tab),per=50,pages=Math.max(1,Math.ceil(r.length/per));s.page=Math.min(s.page,pages);
   const SK=T.sum.filter(k=>cs.some(c=>c[0]===k)),tot={};SK.forEach(k=>tot[k]=r.reduce((a,x)=>a+(+x[k]||0),0));
   const lab=k=>(TABS[tab].cols.find(c=>c[0]===k)||[k,k])[1];
-  if(tab==='stock'){sumPaint(hasF(s));const bc=$('#bc');if(bc)bc.textContent=nf(r.length,0)+' baris'}else $('#kp').innerHTML=`<div class="kpis">${SK.map(k=>`<div class="kpi"><span class="muted">${k==='selisih'?'Total Kebutuhan PO':(/^Total/.test(lab(k))?'':'Total ')+esc(lab(k))}</span><b>${nf(tot[k],k.includes('yard')?2:0)}</b></div>`).join('')}<div class="kpi"><span class="muted">Baris</span><b>${nf(r.length,0)}</b></div></div>`;
+  $('#kp').innerHTML=`<div class="kpis">${SK.map(k=>`<div class="kpi"><span class="muted">${k==='selisih'?'Total Kebutuhan PO':(/^Total/.test(lab(k))?'':'Total ')+esc(lab(k))}</span><b>${nf(tot[k],k.includes('yard')?2:0)}</b></div>`).join('')}<div class="kpi"><span class="muted">Baris</span><b>${nf(r.length,0)}</b></div></div>`;
   if(T.grp){const g=new Map();r.forEach(x=>{const a=g.get(x.jenis)||{w:new Set(),roll:0,yard:0};a.w.add(x.warna);a.roll+=x.roll;a.yard+=x.yard;g.set(x.jenis,a)});
-    $('#sb').innerHTML=`<table><thead><tr><th>Jenis Kain</th><th class="n">Warna</th><th class="n">Roll</th><th class="n">Total Yard</th></tr></thead><tbody>${[...g].sort((a,b)=>String(a[0]).localeCompare(String(b[0]),'id')).map(([k,a])=>`<tr><td>${esc(k)}</td><td class="n">${a.w.size}</td><td class="n">${nf(a.roll,0)}</td><td class="n">${nf(a.yard)}</td></tr>`).join('')||'<tr><td colspan="4">Tidak ada data.</td></tr>'}</tbody><tfoot><tr><td>TOTAL SEMUA JENIS</td><td></td><td class="n">${nf(tot.roll,0)}</td><td class="n">${nf(tot.yard)}</td></tr></tfoot></table>`}
-  const cc=(D.payload.cacat||[]);$('#cc').innerHTML=tab==='stock'&&cc.length?`<table><thead><tr><th>Jenis Kain</th><th>Warna</th><th>Grade</th><th class="n">Roll</th><th class="n">Total Yard</th></tr></thead><tbody>${cc.map(x=>`<tr><td>${esc(x.jenis)}</td><td>${esc(x.warna)}</td><td>${esc(x.grade)}</td><td class="n">${nf(x.roll,0)}</td><td class="n">${nf(x.yard)}</td></tr>`).join('')}</tbody><tfoot><tr><td>TOTAL RETUR CACAT</td><td></td><td></td><td class="n">${nf(cc.reduce((a,x)=>a+x.roll,0),0)}</td><td class="n">${nf(cc.reduce((a,x)=>a+x.yard,0))}</td></tr></tfoot></table>`:'';
+    $('#sb').innerHTML=`<details open><summary>Subtotal per jenis kain</summary><div class="tw"><table><thead><tr><th>Jenis Kain</th><th class="n">Warna</th><th class="n">Roll</th><th class="n">Total Yard</th></tr></thead><tbody>${[...g].sort((a,b)=>String(a[0]).localeCompare(String(b[0]),'id')).map(([k,a])=>`<tr><td>${esc(k)}</td><td class="n">${a.w.size}</td><td class="n">${nf(a.roll,0)}</td><td class="n">${nf(a.yard)}</td></tr>`).join('')||'<tr><td colspan="4">Tidak ada data.</td></tr>'}</tbody><tfoot><tr><td>TOTAL</td><td></td><td class="n">${nf(tot.roll,0)}</td><td class="n">${nf(tot.yard)}</td></tr></tfoot></table></div></details>`}
+  const cc=(D.payload.cacat||[]);$('#cc').innerHTML=tab==='stock'&&cc.length?`<details><summary>Stok retur cacat (terpisah dari stock normal)</summary><div class="tw"><table><thead><tr><th>Jenis Kain</th><th>Warna</th><th>Grade</th><th class="n">Roll</th><th class="n">Total Yard</th></tr></thead><tbody>${cc.map(x=>`<tr><td>${esc(x.jenis)}</td><td>${esc(x.warna)}</td><td>${esc(x.grade)}</td><td class="n">${nf(x.roll,0)}</td><td class="n">${nf(x.yard)}</td></tr>`).join('')}</tbody><tfoot><tr><td>TOTAL</td><td></td><td></td><td class="n">${nf(cc.reduce((a,x)=>a+x.roll,0),0)}</td><td class="n">${nf(cc.reduce((a,x)=>a+x.yard,0))}</td></tr></tfoot></table></div></details>`:'';
   const pr=r.slice((s.page-1)*per,s.page*per);
-  $('#tb').innerHTML=`<table><thead><tr>${cs.map(c=>`<th class="${c[2]==='n'||c[2]==='y'?'n':''}" data-s="${c[0]}">${esc(c[1])}${s.sort&&s.sort.k===c[0]?(s.sort.d>0?' ▲':' ▼'):''}</th>`).join('')}</tr></thead><tbody>${pr.map(x=>`<tr>${cs.map(c=>`<td class="${c[2]==='n'||c[2]==='y'?'n':''}">${cell(c,x[c[0]])}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${cs.length}">Tidak ada data.</td></tr>`}</tbody><tfoot><tr>${cs.map((c,i)=>`<td class="${c[2]==='n'||c[2]==='y'?'n':''}">${i===0?(tab==='stock'?'TOTAL STOCK NORMAL'+(hasF(s)?' (terfilter)':''):'TOTAL (semua baris terfilter)'):tot[c[0]]!=null?nf(tot[c[0]],c[2]==='y'?2:0):''}</td>`).join('')}</tr></tfoot></table>`;
+  $('#tb').innerHTML=`<table><thead><tr>${cs.map(c=>`<th class="${c[2]==='n'||c[2]==='y'?'n':''}" data-s="${c[0]}">${esc(c[1])}${s.sort&&s.sort.k===c[0]?(s.sort.d>0?' ▲':' ▼'):''}</th>`).join('')}</tr></thead><tbody>${pr.map(x=>`<tr>${cs.map(c=>`<td class="${c[2]==='n'||c[2]==='y'?'n':''}">${cell(c,x[c[0]])}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${cs.length}">Tidak ada data.</td></tr>`}</tbody><tfoot><tr>${cs.map((c,i)=>`<td class="${c[2]==='n'||c[2]==='y'?'n':''}">${i===0?'TOTAL (semua baris terfilter)':tot[c[0]]!=null?nf(tot[c[0]],c[2]==='y'?2:0):''}</td>`).join('')}</tr></tfoot></table>`;
   $('#tb').querySelectorAll('[data-s]').forEach(h=>h.onclick=()=>{const k=h.dataset.s;s.sort=s.sort&&s.sort.k===k?{k,d:-s.sort.d}:{k,d:1};paint()});
   $('#pg').innerHTML=pages>1?`<button class="btn" id="pv" ${s.page<=1?'disabled':''}>‹</button><span class="muted">Hal ${s.page}/${pages}</span><button class="btn" id="nx" ${s.page>=pages?'disabled':''}>›</button>`:'';
   if(pages>1){$('#pv').onclick=()=>{s.page--;paint()};$('#nx').onclick=()=>{s.page++;paint()}}}
@@ -161,5 +134,45 @@ function pana(){
  $('#aq').oninput=e=>{sa.q=e.target.value;sa.pg=1;const p=e.target.selectionStart;rr();const n=$('#aq');n.focus();n.setSelectionRange(p,p)};
  const pv=$('#apv');if(pv){pv.onclick=()=>{sa.pg--;rr()};$('#anx').onclick=()=>{sa.pg++;rr()}}
  const cv=$('#acsv');if(cv)cv.onclick=()=>{const q=x=>'"'+String(x??'').replace(/"/g,'""')+'"',L=[['Konsumen','Jenis Kain','Warna'].concat(ws.map(w=>'Minggu '+w),['Total']).map(q).join(',')];groups.forEach(g=>[...g.rows.values()].forEach(r=>L.push([g.c,r.j,r.w].concat(ws.map(w=>r.wk[w]||0),[r.tot]).map(q).join(','))));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+L.join('\r\n')],{type:'text/csv'}));a.download='Analisa-Customer-'+sa.m+'.csv';a.click()}}
+
+const ss={q:'',f:{},sort:null,page:1,h1:false,h3:false};
+function pstock(){
+ const P=D.payload,N=P.stock||[],K=P.cacat||[],pb=D.audience==='pabrik',hasK=K.length>0,showR=N.concat(K).some(x=>x.rolls&&x.rolls.length);
+ if(!N.length&&!K.length){$('#pn').innerHTML='<div class="card">Belum ada data.</div>';return}
+ const all=N.concat(K),opt=k=>[...new Set(all.map(x=>x[k]).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),'id'));
+ const sel=[['jenis','Jenis Kain'],['warna','Warna'],['grade','Grade']].filter(([k])=>opt(k).length).map(([k,l])=>`<select data-sf="${k}"><option value="">Semua ${l}</option>${opt(k).map(v=>`<option ${ss.f[k]===v?'selected':''} value="${esc(v)}">${esc(v)}</option>`).join('')}</select>`).join('');
+ $('#pn').innerHTML=`<div class="card"><div class="flt" style="margin:0;align-items:center"><input type="search" id="sq" placeholder="Cari…" value="${esc(ss.q)}">${sel}${P.allowExport?'<button class="btn" id="scsv">⬇ CSV</button>':''}<span class="muted" style="margin-left:auto">Filter berlaku untuk semua bagian di bawah</span></div></div><div id="s-t"></div><div id="s-c"></div>`;
+ const mt=x=>{if(ss.q&&![x.jenis,x.warna,x.grade,(x.rolls||[]).join(' ')].join(' ').toLowerCase().includes(ss.q.toLowerCase()))return false;for(const k in ss.f)if(ss.f[k]&&String(x[k])!==ss.f[k])return false;return true};
+ const sm=(a,k)=>a.reduce((s,x)=>s+(+x[k]||0),0),cols=[['jenis','Jenis Kain'],['warna','Warna'],['grade','Grade'],['roll','Roll','n'],['yard','Total Yard','n']].concat(showR?[['rolls','Rincian yard']]:[]);
+ const tile=(c,l,r,y,s)=>`<div class="kpi" style="border-top:4px solid ${c}"><span class="muted" style="font-weight:700;letter-spacing:.04em">${l}</span><b style="font-size:24px">${nf(r,0)} <span class="muted" style="font-weight:500;font-size:13px">roll</span></b><span class="muted">${nf(y)} yard${s?' · '+s:''}</span></div>`;
+ const card=(id,n,bg,fg,nc,title,sub,right,tg,body)=>`<div class="sc" id="${id}"><div class="bd" style="background:var(${bg});color:var(${fg})"><span class="bn" style="background:${nc}">${n}</span><div><div style="font-weight:700;font-size:15px">${title}</div><div class="sub">${sub}</div></div><span style="margin-left:auto;font-size:13px;font-weight:600">${right}</span>${tg?`<button class="btn" data-tg="${tg}" style="padding:4px 10px">${ss['h'+tg]?'Tampilkan ▾':'Sembunyikan ▴'}</button>`:''}</div>${tg&&ss['h'+tg]?'':body}</div>`;
+ const rowsH=(a)=>a.map(x=>`<tr><td>${esc(x.jenis)}</td><td>${esc(x.warna)}</td><td>${esc(x.grade)}</td><td class="n">${nf(x.roll,0)}</td><td class="n">${nf(x.yard)}</td>${showR?`<td><div class="rl">${(x.rolls||[]).map(v=>nf(v)).join(' · ')}</div></td>`:''}</tr>`).join('');
+ const head=(sortable)=>`<thead><tr>${cols.map(c=>`<th class="${c[2]==='n'?'n':''}" ${sortable&&c[0]!=='rolls'?`data-ss="${c[0]}"`:''}>${c[1]}${sortable&&ss.sort&&ss.sort.k===c[0]?(ss.sort.d>0?' ▲':' ▼'):''}</th>`).join('')}</tr></thead>`;
+ const foot=(l,r,y)=>`<tfoot><tr><td colspan="3">${l}</td><td class="n">${nf(r,0)}</td><td class="n">${nf(y)}</td>${showR?'<td></td>':''}</tr></tfoot>`;
+ const empty='<p class="muted" style="padding:4px 16px 14px">Tidak ada data yang cocok dengan filter.</p>';
+ const ps=()=>{
+  const R=N.filter(mt),C=K.filter(mt),rR=sm(R,'roll'),yR=sm(R,'yard'),rC=sm(C,'roll'),yC=sm(C,'yard');
+  $('#s-t').innerHTML=`<div class="kpis">${hasK?tile('#16A34A','STOCK NORMAL',rR,yR,nf(R.length,0)+' baris')+tile('#D97706','RETUR CACAT',rC,yC,nf(C.length,0)+' baris')+tile('#9CA3AF','TOTAL STOCK',rR+rC,yR+yC,'normal + cacat'):tile('#9CA3AF','TOTAL STOCK',rR,yR,nf(R.length,0)+' baris')}</div>${hasK?`<div class="jump"><span class="muted">Loncat ke:</span><button class="btn" data-jump="c1">1 Subtotal per jenis kain</button><button class="btn" data-jump="c2">2 Stock normal</button><button class="btn" data-jump="c3">3 Retur cacat</button></div>`:''}`;
+  const g=new Map();R.forEach(x=>{const a=g.get(x.jenis)||{w:new Set(),roll:0,yard:0};a.w.add(x.warna);a.roll+=x.roll;a.yard+=x.yard;g.set(x.jenis,a)});
+  const gl=[...g].sort((a,b)=>String(a[0]).localeCompare(String(b[0]),'id')),tl=pb?'TOTAL':'TOTAL STOCK NORMAL';
+  const b1=gl.length?`<div class="tw"><table><thead><tr><th>Jenis Kain</th><th class="n">Warna</th><th class="n">Roll</th><th class="n">Total Yard</th></tr></thead><tbody>${gl.map(([k,a])=>`<tr><td>${esc(k)}</td><td class="n">${a.w.size}</td><td class="n">${nf(a.roll,0)}</td><td class="n">${nf(a.yard)}</td></tr>`).join('')}</tbody><tfoot><tr><td>${tl}</td><td></td><td class="n">${nf(rR,0)}</td><td class="n">${nf(yR)}</td></tr></tfoot></table></div>`:empty;
+  const S2=R.slice().sort((a,b)=>{const k=ss.sort?ss.sort.k:'jenis',d=ss.sort?ss.sort.d:1,x=a[k],y=b[k];return d*(typeof x==='number'&&typeof y==='number'?x-y:String(x??'').localeCompare(String(y??''),'id',{numeric:true}))||String(a.warna).localeCompare(String(b.warna),'id')});
+  const per=50,pages=Math.max(1,Math.ceil(S2.length/per));ss.page=Math.min(ss.page,pages);
+  const b2=S2.length?`<div class="tw"><table>${head(true)}<tbody>${rowsH(S2.slice((ss.page-1)*per,ss.page*per))}</tbody>${foot(tl,rR,yR)}</table></div>${pages>1?`<div class="pg" style="padding:0 16px 12px"><button class="btn" id="spv" ${ss.page<=1?'disabled':''}>‹</button><span class="muted">Hal ${ss.page}/${pages}</span><button class="btn" id="snx" ${ss.page>=pages?'disabled':''}>›</button></div>`:''}`:empty;
+  const b3=C.length?`<div class="tw"><table>${head(false)}<tbody>${rowsH(C)}</tbody>${foot('TOTAL RETUR CACAT',rC,yC)}</table></div>`:empty;
+  $('#s-c').innerHTML=card('c1',1,'--b1','--text','#475569','Subtotal per Jenis Kain',pb?'Ringkasan stock per jenis kain':'Ringkasan stock normal per jenis kain',`${nf(gl.length,0)} jenis kain · ${nf(rR,0)} roll · ${nf(yR)} yard`,1,b1)+
+   card('c2',2,'--b2','--b2t','#16A34A',pb?'Rincian Stock':'Stock Normal, rincian','Per jenis kain, warna, dan grade',`${nf(R.length,0)} baris · ${nf(rR,0)} roll · ${nf(yR)} yard`,0,b2)+
+   (hasK?card('c3',3,'--b3','--b3t','#D97706','Stok Retur Cacat','Terpisah dari stock normal · tidak dibandingkan dengan PO',`${nf(C.length,0)} baris · ${nf(rC,0)} roll · ${nf(yC)} yard`,3,b3):'');
+  const pv=$('#spv');if(pv){pv.onclick=()=>{ss.page--;ps()};$('#snx').onclick=()=>{ss.page++;ps()}}
+ };
+ ps();
+ $('#sq').oninput=e=>{ss.q=e.target.value;ss.page=1;ps()};
+ $('#pn').querySelectorAll('[data-sf]').forEach(e=>e.onchange=()=>{ss.f[e.dataset.sf]=e.value;ss.page=1;ps()});
+ $('#pn').onclick=e=>{const j=e.target.closest('[data-jump]'),t=e.target.closest('[data-tg]'),h=e.target.closest('[data-ss]');
+  if(j){const el=$('#'+j.dataset.jump);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(t){ss['h'+t.dataset.tg]=!ss['h'+t.dataset.tg];ps()}
+  else if(h){const k=h.dataset.ss;ss.sort=ss.sort&&ss.sort.k===k?{k,d:-ss.sort.d}:{k,d:1};ss.page=1;ps()}};
+ const cv=$('#scsv');if(cv)cv.onclick=()=>{const R=N.filter(mt),q=x=>'"'+String(x??'').replace(/"/g,'""')+'"',L=[cols.map(c=>q(c[1])).join(',')].concat(R.map(x=>cols.map(c=>q(Array.isArray(x[c[0]])?x[c[0]].join(' '):x[c[0]])).join(',')));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+L.join('\r\n')],{type:'text/csv'}));a.download='Stock-Akhir.csv';a.click()};
+}
 window.addEventListener('hashchange',()=>load(true));load(true);setInterval(()=>load(false),300000);
 </script></body></html>
